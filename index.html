@@ -22,6 +22,15 @@
 .toolbar{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:32px 0 18px}.search{max-width:360px}.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:28px}.filter{padding:9px 14px;border:1px solid var(--line);border-radius:100px;background:var(--paper);color:var(--muted);font-size:14px}.filter[aria-pressed=true]{background:var(--accent);color:var(--accentText);border-color:var(--accent)}.section-title{display:flex;align-items:center;gap:12px;margin:30px 0 15px}.section-title:after{content:"";height:1px;background:var(--line);flex:1}.section-title h2{font-size:27px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.book{border:1px solid var(--line);background:var(--paper);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 20px #00000008}.book-top{height:144px;background:var(--cover);display:grid;place-items:center;position:relative;overflow:hidden}.book-top:before{content:"";position:absolute;inset:11px;border:1px solid #ffffff36}.book-top:after{content:"";position:absolute;inset:17px;border:1px solid #ffffff15}.book-symbol{font-family:Georgia,serif;color:#f8e0a9;font-size:45px;line-height:1;text-shadow:0 2px 10px #0003}.save{position:absolute;z-index:1;right:13px;top:13px;border:1px solid #ffffff65;border-radius:50%;color:#fff5dc;background:#0004;width:34px;height:34px;display:grid;place-items:center;font-size:19px}.save[aria-pressed=true]{background:#f1d38c;color:#25291d}.book-body{padding:20px;display:flex;flex-direction:column;flex:1}.book-body .caps{color:var(--muted);letter-spacing:.12em;font-size:10px;margin-bottom:8px}.book-body h3{margin-bottom:8px}.book-body p{color:var(--muted);font-size:14px;margin-bottom:18px}.read{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;display:flex;align-items:center;justify-content:space-between;color:var(--text);text-decoration:none;font-weight:650;font-size:14px}.read:hover{text-decoration:underline}.source{font-size:12px;color:var(--muted);margin-top:5px}.foot{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 44px;color:var(--muted);font-size:13px}.empty{padding:40px 20px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}.skip{position:absolute;left:10px;top:-100px;background:var(--paper);color:var(--text);padding:12px;z-index:10}.skip:focus{top:10px}
 @media(max-width:800px){.gate{grid-template-columns:1fr}.cover{min-height:340px;padding:56px 16px}.cover:before{inset:14px}.cover:after{inset:20px}.emblem{width:72px;height:72px;margin-bottom:17px}.cross{width:6px;height:40px}.cross:after{top:10px;left:-14px;width:34px;height:6px}.cover p{font-size:17px}.ornament{margin:14px 0}.entry{padding:36px 22px 48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.header .shell{padding:10px 18px;min-height:64px}.shell{padding:0 18px}.toolbar{align-items:stretch;flex-direction:column}.search{max-width:none}}
 @media(max-width:490px){.grid{grid-template-columns:1fr}.hero{margin:20px 0;border-radius:12px}.header .shell{flex-wrap:wrap;gap:8px}.header .actions{margin-left:auto}.book-top{height:124px}.brand{font-size:14px}.actions .ghost{padding:6px 9px}.cover h1{font-size:clamp(25px,7vw,38px)}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.auth-switch{display:flex;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px;margin:15px 0 23px;background:var(--bg)}
+.auth-switch button{flex:1;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:600;font-size:14px;padding:9px 4px}
+.auth-switch button[aria-pressed=true]{background:var(--paper);color:var(--text);box-shadow:0 2px 8px #0001}
+.auth-field{margin-bottom:13px}.auth-link{background:transparent;border:0;color:var(--text);padding:0;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.auth-actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}.auth-note{padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:13px;margin:12px 0;color:var(--muted)}
+.auth-status{font-size:13px;min-height:22px;color:var(--text);margin:10px 0;overflow-wrap:anywhere}.auth-status[data-error=true]{color:#9c3a24}[data-theme=dark] .auth-status[data-error=true]{color:#ffd1b6}
+.account-label{font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center;color:var(--muted)}.entry .challenge{margin:14px 0 8px}
+@media(max-width:490px){.account-label{max-width:100px}}
 </style>
 </head>
 <body>
@@ -35,24 +44,34 @@
 </section>
 <section class="entry"><div class="entry-inner">
 <div class="caps">Acceso a la biblioteca</div>
-<h2>Bienvenido</h2>
-<p class="muted">Resuelve la verificación para acceder a las Escrituras y explorar la colección de textos religiosos.</p>
-<form id="captcha">
-<div class="challenge">
-<div class="challenge-top"><strong class="question" id="question" aria-live="polite"></strong><button class="refresh" type="button" id="refresh">↻ Otro reto</button></div>
-<label class="field" for="answer">Escribe el resultado</label>
-<input id="answer" type="text" inputmode="numeric" autocomplete="off" required maxlength="3" placeholder="Resultado">
+<h2 id="auth-title">Bienvenido</h2>
+<p class="muted" id="auth-description">Entra con tu cuenta, crea una nueva o explora la biblioteca como visitante.</p>
+<div class="auth-switch" id="auth-switch" aria-label="Tipo de acceso">
+<button type="button" data-mode="login" aria-pressed="true">Ingresar</button>
+<button type="button" data-mode="signup" aria-pressed="false">Registrarme</button>
+<button type="button" data-mode="guest" aria-pressed="false">Visitante</button>
 </div>
-<div id="feedback" class="status" role="status" aria-live="polite"></div>
-<button class="primary" type="submit">Verificar y entrar <span aria-hidden="true">→</span></button>
+<div id="config-note" class="auth-note" role="status" hidden>La cuenta todavía no está habilitada: falta configurar la clave pública de Supabase. Puedes usar el acceso de visitante.</div>
+<form id="auth-form">
+<div class="auth-field" id="name-field" hidden><label class="field" for="name">Nombre (opcional)</label><input id="name" maxlength="60" autocomplete="name" placeholder="Tu nombre"></div>
+<div class="auth-field" id="email-field"><label class="field" for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email" maxlength="254" required placeholder="correo@ejemplo.com"></div>
+<div class="auth-field" id="password-field"><label class="field" id="password-label" for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Tu contraseña"></div>
+<div class="auth-field" id="repeat-field" hidden><label class="field" for="repeat-password">Repetir contraseña</label><input id="repeat-password" type="password" autocomplete="new-password" maxlength="128" placeholder="Confirma la contraseña"></div>
+<div class="challenge" id="challenge-box" hidden>
+<div class="challenge-top"><strong class="question" id="question" aria-live="polite"></strong><button class="refresh" type="button" id="refresh">↻ Otro reto</button></div>
+<label class="field" for="answer">Escribe el resultado</label><input id="answer" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="Resultado">
+</div>
+<div id="feedback" class="auth-status" role="status" aria-live="polite"></div>
+<button class="primary" type="submit" id="auth-submit">Iniciar sesión →</button>
+<div class="auth-actions"><button type="button" id="forgot" class="auth-link">¿Olvidaste tu contraseña?</button><button type="button" id="back-login" class="auth-link" hidden>Volver a iniciar sesión</button></div>
 </form>
-<p class="gate-note">Verificación local de demostración. No requiere registro ni recopila datos personales.</p>
+<p class="gate-note">Registro mediante correo electrónico y Supabase Auth. El reto matemático es una verificación local, no una protección profesional contra bots.</p>
 <noscript>Activa JavaScript para usar la verificación y la biblioteca.</noscript>
 </div></section>
 </main>
 <div id="library" hidden>
 <a class="skip" href="#catalog">Ir al catálogo</a>
-<header class="header"><div class="shell"><a class="brand" href="#"><span class="mini-cross" aria-hidden="true">✝</span>YHWHYJESUCRISTO</a><div class="actions"><button id="theme" class="ghost" aria-label="Cambiar tema">☾ Noche</button><button id="exit" class="ghost">Salir</button></div></div></header>
+<header class="header"><div class="shell"><a class="brand" href="#"><span class="mini-cross" aria-hidden="true">✝</span>YHWHYJESUCRISTO</a><div class="actions"><span class="account-label" id="account-label">Visitante</span><button id="theme" class="ghost" aria-label="Cambiar tema">☾ Noche</button><button id="exit" class="ghost">Cerrar sesión</button></div></div></header>
 <main class="shell" id="catalog" tabindex="-1">
 <section class="hero"><div class="caps">Biblioteca de Escrituras</div><h2>Un espacio para la fe y la lectura</h2><p>Consulta distintas Biblias y descubre una colección de textos de otras tradiciones religiosas.</p>
 <div class="quick"><a href="https://ebible.org/spaRV1909/PSA001.htm" target="_blank" rel="noopener noreferrer">Salmos ↗</a><a href="https://ebible.org/spaRV1909/PRO01.htm" target="_blank" rel="noopener noreferrer">Proverbios ↗</a><a href="https://ebible.org/spaRV1909/JHN01.htm" target="_blank" rel="noopener noreferrer">Evangelio de Juan ↗</a></div></section>
@@ -61,10 +80,23 @@
 <section id="bibles"><div class="section-title"><h2>Las Biblias</h2></div><div class="grid" id="bibleGrid"></div></section>
 <section id="others"><div class="section-title"><h2>Otras tradiciones religiosas</h2></div><div class="grid" id="otherGrid"></div></section>
 <p id="empty" class="empty" hidden>No hay libros que coincidan con tu búsqueda o filtro.</p>
-<footer class="foot"><strong>YHWHYJESUCRISTO</strong><p>Las obras conservan su contexto y tradición. Los enlaces abren bibliotecas externas; la disponibilidad y los derechos corresponden a cada proveedor. Los favoritos y el tema se guardan únicamente en este navegador.</p></footer>
+<footer class="foot"><strong>YHWHYJESUCRISTO</strong><p>Las obras conservan su contexto y tradición. Los enlaces abren bibliotecas externas; la disponibilidad y los derechos corresponden a cada proveedor. Las cuentas se gestionan mediante Supabase Auth. Los favoritos y el tema se guardan únicamente en este navegador; no se sincronizan entre dispositivos.</p></footer>
 </main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
+const SUPABASE_URL = "https://qoddqodcavhmamxcasqv.supabase.co";
+// Reemplazar únicamente por la clave pública "Publishable" (sb_publishable_...)
+// Nunca colocar aquí una clave secreta, service_role ni contraseña de base de datos.
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_St94iR445wd1HstFp0nFCg_by_6tgx0";
+const SITE_URL = "https://yhwhyjesucristo.github.io/principal/";
+let client = null;
+try {
+ if(window.supabase && SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")) {
+  client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ }
+} catch {client=null;}
+
 const books=[
 {id:"cat",group:"bible",title:"Biblia católica",tradition:"Cristianismo · Católica",description:"Sagrada Biblia en español, versión oficial de la Conferencia Episcopal Española.",site:"Vaticano",url:"https://www.vatican.va/content/bibbia/es.html",symbol:"✝",color:"#755047"},
 {id:"ev",group:"bible",title:"Biblia evangélica",tradition:"Cristianismo · Evangélica",description:"Reina-Valera 1909. Antiguo y Nuevo Testamento en español.",site:"eBible",url:"https://ebible.org/spaRV1909/",symbol:"✦",color:"#294338"},
@@ -77,14 +109,49 @@ const books=[
 ];
 const $=id=>document.getElementById(id);
 const storage={get(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}},set(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}};
-let stored=storage.get("yhw-favorites",[]), favorites=new Set(Array.isArray(stored)?stored.filter(x=>typeof x==="string"):[]);
-let expected=0,filter="all";
+let favorites=new Set(), favoriteKey="yhw-favorites:guest", expected=0,filter="all",mode="login",busy=false,activeUser=null,recoveryActive=false;
+function loadFavorites(user){favoriteKey="yhw-favorites:"+(user?user.id:"guest");const saved=storage.get(favoriteKey,[]);favorites=new Set(Array.isArray(saved)?saved.filter(x=>typeof x==="string"):[]);filter="all";$("search").value="";for(const b of $("filters").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.filter==="all"))}
 function newChallenge(){const nums=new Uint32Array(2);crypto.getRandomValues(nums);const a=2+nums[0]%12,b=1+nums[1]%9;expected=a+b;$("question").textContent=a+" + "+b+" = ?";$("answer").value=""}
-function showLibrary(){ $("gate").hidden=true;$("library").hidden=false;window.scrollTo(0,0);render();$("catalog").focus();}
-function showGate(){ $("library").hidden=true;$("gate").hidden=false;$("feedback").textContent="";newChallenge();window.scrollTo(0,0);$("answer").focus();}
-$("captcha").addEventListener("submit",e=>{e.preventDefault();const value=$("answer").value.trim();if(/^\d+$/.test(value)&&Number(value)===expected){$("feedback").textContent="";showLibrary()}else{newChallenge();$("feedback").textContent="Resultado incorrecto. Intenta con el nuevo reto.";$("answer").focus()}});
-$("refresh").addEventListener("click",()=>{newChallenge();$("feedback").textContent="";$("answer").focus()});
-$("exit").addEventListener("click",showGate);
+function feedback(message,error=false){$("feedback").textContent=message;$("feedback").dataset.error=String(error)}
+function showLibrary(user=null){activeUser=user;loadFavorites(user);$("account-label").textContent=user?(user.user_metadata?.display_name||user.email||"Mi cuenta"):"Visitante";$("exit").textContent=user?"Cerrar sesión":"Salir";$("password").value="";$("repeat-password").value="";$("gate").hidden=true;$("library").hidden=false;window.scrollTo(0,0);render();$("catalog").focus()}
+function showGate(){activeUser=null;$("email").value="";$("name").value="";$("library").hidden=true;$("gate").hidden=false;setMode(client?"login":"guest");window.scrollTo(0,0);$("auth-title").setAttribute("tabindex","-1");$("auth-title").focus()}
+const labels={login:["Bienvenido","Ingresa con tu correo electrónico.","Iniciar sesión →"],signup:["Crea tu cuenta","Regístrate tú mismo con tu correo electrónico.","Crear mi cuenta →"],guest:["Bienvenido","Resuelve la verificación para explorar la biblioteca sin cuenta.","Verificar y entrar →"],reset:["Recupera tu acceso","Envía un enlace de recuperación a tu correo electrónico.","Enviar enlace →"],update:["Nueva contraseña","Establece una contraseña nueva para tu cuenta.","Guardar contraseña →"]};
+function setMode(next){mode=next;const [title,desc,button]=labels[next];$("auth-title").textContent=title;$("auth-description").textContent=desc;$("auth-submit").textContent=button;const isSignup=mode==="signup",isGuest=mode==="guest",isUpdate=mode==="update",hasEmail=!isGuest&&!isUpdate,hasPassword=!isGuest&&mode!=="reset",challenge=isGuest||isSignup;
+ for(const item of $("auth-switch").querySelectorAll("button"))item.setAttribute("aria-pressed",String(item.dataset.mode===mode));
+ $("auth-switch").hidden=isUpdate;$("name-field").hidden=!isSignup;$("email-field").hidden=!hasEmail;$("password-field").hidden=!hasPassword;$("repeat-field").hidden=!(isSignup||isUpdate);$("challenge-box").hidden=!challenge;
+ $("name").disabled=!isSignup;$("email").disabled=!hasEmail;$("email").required=hasEmail;$("password").disabled=!hasPassword;$("password").required=hasPassword;$("password").minLength=isSignup||isUpdate?8:1;$("password").autocomplete=isSignup||isUpdate?"new-password":"current-password";$("password-label").textContent=isUpdate?"Nueva contraseña":"Contraseña";$("repeat-password").disabled=!(isSignup||isUpdate);$("repeat-password").required=isSignup||isUpdate;$("repeat-password").minLength=8;$("answer").disabled=!challenge;$("answer").required=challenge;$("forgot").hidden=mode!=="login";$("back-login").hidden=mode!=="reset";$("password").value="";$("repeat-password").value="";$("config-note").hidden=!!client||isGuest;feedback("");if(challenge)newChallenge();
+}
+$("auth-switch").addEventListener("click",e=>{const b=e.target.closest("button[data-mode]");if(b&&!busy)setMode(b.dataset.mode)});
+$("forgot").addEventListener("click",()=>{if(!busy)setMode("reset")});$("back-login").addEventListener("click",()=>{if(!busy)setMode("login")});
+$("refresh").addEventListener("click",()=>{newChallenge();feedback("");$("answer").focus()});
+function localChallengeOK(){let value=$("answer").value.trim();if(!/^\d+$/.test(value)||Number(value)!==expected){newChallenge();feedback("Resultado incorrecto. Intenta de nuevo.",true);return false}return true}
+function friendlyError(err){const code=err?.code||"";if(code==="invalid_credentials")return "El correo o la contraseña no son correctos.";if(code==="email_not_confirmed")return "Confirma tu correo antes de iniciar sesión.";if(code==="over_email_send_rate_limit"||code==="over_request_rate_limit")return "Demasiados intentos. Espera unos minutos y vuelve a intentar.";if(code==="weak_password")return "Elige una contraseña más segura.";if(code==="signup_disabled")return "El registro no está disponible en este momento.";return "No fue posible completar la solicitud. Revisa tu conexión o inténtalo nuevamente."}
+$("auth-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(busy)return;if((mode==="signup"||mode==="guest")&&!localChallengeOK())return;if(mode==="guest"){showLibrary();return}
+ if(!client){feedback("Falta completar la configuración de Supabase. Puedes ingresar como visitante.",true);return}
+ const email=$("email").value.trim(),password=$("password").value;
+ if((mode==="signup"||mode==="update")&&password!==$("repeat-password").value){feedback("Las contraseñas no coinciden.",true);return}
+ busy=true;$("auth-submit").disabled=true;feedback("Procesando…");const operation=mode;
+ try{
+  if(operation==="signup"){
+   const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:$("name").value.trim()},emailRedirectTo:SITE_URL}});
+   if(error)throw error;if(data.session){showLibrary(data.session.user)}else{setMode("login");feedback("Si el correo puede registrarse, recibirás un enlace de confirmación. Revísalo y luego inicia sesión.")}
+  }else if(operation==="login"){
+   const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;showLibrary(data.user);
+  }else if(operation==="reset"){
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:SITE_URL});if(error)throw error;setMode("login");feedback("Si el correo está registrado, recibirás instrucciones para recuperar el acceso.");
+  }else if(operation==="update"){
+   const {data,error}=await client.auth.updateUser({password});if(error)throw error;recoveryActive=false;showLibrary(data.user);
+  }
+ }catch(error){feedback(friendlyError(error),true);if(operation==="signup")newChallenge()}
+ finally{busy=false;$("auth-submit").disabled=false;$("password").value="";$("repeat-password").value=""}
+});
+$("exit").addEventListener("click",async()=>{if(activeUser&&client){$("exit").disabled=true;try{const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showGate()}catch{alert("No se pudo cerrar la sesión. Intenta nuevamente.")}finally{$("exit").disabled=false}}else showGate()});
+if(client){client.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){recoveryActive=true;$("library").hidden=true;$("gate").hidden=false;setMode("update");return}
+ if(event==="SIGNED_OUT"){recoveryActive=false;if(activeUser)showGate();return}
+ if((event==="INITIAL_SESSION"||event==="SIGNED_IN")&&session?.user&&!recoveryActive&&!busy&&!activeUser){showLibrary(session.user)}
+})}
 function normalize(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function card(book){
  const article=document.createElement("article");article.className="book";
@@ -92,7 +159,7 @@ function card(book){
  const symbol=document.createElement("span");symbol.className="book-symbol";symbol.setAttribute("aria-hidden","true");symbol.textContent=book.symbol;top.append(symbol);
  const star=document.createElement("button");star.type="button";star.className="save";
  function updateStar(){const saved=favorites.has(book.id);star.textContent=saved?"★":"☆";star.setAttribute("aria-pressed",saved);star.setAttribute("aria-label",(saved?"Quitar de favoritos: ":"Añadir a favoritos: ")+book.title)}
- updateStar();star.addEventListener("click",()=>{if(favorites.has(book.id))favorites.delete(book.id);else favorites.add(book.id);storage.set("yhw-favorites",[...favorites]);if(filter==="saved")render();else updateStar()});top.append(star);
+ updateStar();star.addEventListener("click",()=>{if(favorites.has(book.id))favorites.delete(book.id);else favorites.add(book.id);storage.set(favoriteKey,[...favorites]);if(filter==="saved")render();else updateStar()});top.append(star);
  const body=document.createElement("div");body.className="book-body";
  const category=document.createElement("div");category.className="caps";category.textContent=book.tradition;
  const title=document.createElement("h3");title.textContent=book.title;
@@ -104,7 +171,7 @@ function card(book){
 function render(){const query=normalize($("search").value.trim()), selected=books.filter(b=>(filter==="all"||filter===b.group||(filter==="saved"&&favorites.has(b.id)))&&normalize([b.title,b.description,b.tradition,b.site].join(" ")).includes(query));const bib=selected.filter(b=>b.group==="bible"),other=selected.filter(b=>b.group==="other");$("bibleGrid").replaceChildren(...bib.map(card));$("otherGrid").replaceChildren(...other.map(card));$("bibles").hidden=!bib.length;$("others").hidden=!other.length;$("empty").hidden=selected.length>0;$("count").textContent=selected.length+(selected.length===1?" obra disponible":" obras disponibles")}
 $("search").addEventListener("input",render);$("filters").addEventListener("click",e=>{const button=e.target.closest("button[data-filter]");if(!button)return;filter=button.dataset.filter;for(const item of $("filters").querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===button));render()});
 function applyTheme(theme){document.documentElement.dataset.theme=theme;$("theme").textContent=theme==="dark"?"☀ Día":"☾ Noche";storage.set("yhw-theme",theme)}
-$("theme").addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));applyTheme(storage.get("yhw-theme","light")==="dark"?"dark":"light");newChallenge();render()
+$("theme").addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));applyTheme(storage.get("yhw-theme","light")==="dark"?"dark":"light");setMode(client?"login":"guest");render()
 </script>
 </body>
 </html>
