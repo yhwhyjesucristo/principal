@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Biblioteca de Escrituras y textos religiosos para la lectura y el estudio respetuoso.">
+<title>YHWHYJESUCRISTO | Biblioteca de Escrituras</title>
+<style>
+:root{color-scheme:light;--bg:#f5f0e7;--paper:#fffdf7;--text:#252c29;--muted:#5b635d;--line:#d9d2c3;--gold:#b28a45;--accent:#263f36;--accentText:#fffdf6;--soft:#e8e1d1;--shadow:0 24px 70px #24281c18}
+[data-theme=dark]{color-scheme:dark;--bg:#17211e;--paper:#23302b;--text:#f4ead9;--muted:#cbc8ba;--line:#46554b;--gold:#e4be78;--accent:#e0bc75;--accentText:#272116;--soft:#344138;--shadow:0 24px 70px #0003}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}button,input{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #c69b4e;outline-offset:4px}button[disabled]{opacity:.5;cursor:not-allowed}[hidden]{display:none!important}
+.serif,h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400}h1,h2,h3,p{margin:0}h2{font-size:clamp(30px,4vw,46px);line-height:1.1}h3{font-size:24px;line-height:1.2}.muted{color:var(--muted)}.small{font-size:13px}.caps{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+.gate{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);background:var(--paper)}
+.cover{position:relative;isolation:isolate;min-height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 9%,#b6a16a55,transparent 48%),radial-gradient(ellipse at 50% 50%,#415e4d,#162e27 74%);color:#fff7e4;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:70px 24px}
+.cover:before,.cover:after{content:"";position:absolute;z-index:-1;pointer-events:none;inset:30px;border:1px solid #bda76b75}.cover:after{inset:43px;border-color:#bda76b35}
+.emblem{width:116px;height:116px;border:1px solid #d7ba777a;position:relative;display:grid;place-items:center;margin-bottom:36px;border-radius:50%;box-shadow:0 0 80px #f3ce7950,inset 0 0 30px #f3ce7915}
+.cross{position:relative;width:9px;height:66px;background:#edce8a;box-shadow:0 0 35px #f2c96b99}.cross:after{content:"";position:absolute;top:17px;left:-22px;width:53px;height:9px;background:#edce8a}
+.cover .caps{color:#e7ca89;margin-bottom:16px}.cover h1{font-size:clamp(24px,4.5vw,74px);letter-spacing:.035em;line-height:1.14;overflow-wrap:anywhere}.ornament{display:flex;align-items:center;justify-content:center;gap:10px;color:#c5a568;margin:24px 0}.ornament:before,.ornament:after{content:"";width:58px;height:1px;background:currentColor}.cover p{color:#e4e8dc;font:italic 21px/1.6 Georgia,serif}
+.entry{display:flex;align-items:center;justify-content:center;padding:48px clamp(25px,5vw,78px)}.entry-inner{width:100%;max-width:430px}.entry .caps{color:var(--muted);margin-bottom:14px}.entry h2{margin-bottom:15px}.entry p{margin-bottom:24px}.challenge{padding:22px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin:24px 0 16px}.challenge-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.question{font-family:Georgia,serif;font-size:32px;font-weight:700;letter-spacing:.08em}.refresh{border:1px solid var(--line);background:var(--paper);color:var(--text);border-radius:7px;padding:8px 11px}.field{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:6px}input{background:var(--paper);border:1px solid var(--line);color:var(--text);padding:13px 15px;border-radius:8px;width:100%}.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accentText);padding:13px 20px;border-radius:8px;font-weight:650;text-decoration:none}.entry .primary{width:100%;min-height:52px}.status{min-height:27px;margin:7px 0;font-size:14px;color:#9c3a24}[data-theme=dark] .status{color:#ffd1b6}.gate-note{font-size:12px;color:var(--muted);margin-top:18px!important}
+.shell{max-width:1180px;margin:auto;padding:0 28px}.header{border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:5}.header .shell{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 clamp(13px,2.5vw,20px) Georgia,serif;letter-spacing:.04em}.mini-cross{color:var(--gold);font-size:25px}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.ghost{background:var(--paper);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px}.hero{margin:34px 0;padding:clamp(30px,6vw,72px);background:radial-gradient(ellipse at right top,#a69c5d50,transparent 55%),linear-gradient(125deg,#1c342a,#405b48);color:#fff7e4;border-radius:16px;position:relative;overflow:hidden;box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #d5b77740;right:-20px;top:-120px;border-radius:50%;box-shadow:0 0 0 28px #d5b7770e,0 0 0 56px #d5b7770d;pointer-events:none}.hero .caps{color:#e7ca89;margin-bottom:15px}.hero h2{max-width:680px;position:relative;z-index:1}.hero p{max-width:610px;color:#e5e7dc;margin-top:14px}.quick{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.quick a{border:1px solid #d7bb837a;border-radius:7px;padding:10px 16px;text-decoration:none;color:#fff4d9;background:#ffffff0b}.quick a:hover{background:#ffffff1a}
+.toolbar{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:32px 0 18px}.search{max-width:360px}.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:28px}.filter{padding:9px 14px;border:1px solid var(--line);border-radius:100px;background:var(--paper);color:var(--muted);font-size:14px}.filter[aria-pressed=true]{background:var(--accent);color:var(--accentText);border-color:var(--accent)}.section-title{display:flex;align-items:center;gap:12px;margin:30px 0 15px}.section-title:after{content:"";height:1px;background:var(--line);flex:1}.section-title h2{font-size:27px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.book{border:1px solid var(--line);background:var(--paper);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 20px #00000008}.book-top{height:144px;background:var(--cover);display:grid;place-items:center;position:relative;overflow:hidden}.book-top:before{content:"";position:absolute;inset:11px;border:1px solid #ffffff36}.book-top:after{content:"";position:absolute;inset:17px;border:1px solid #ffffff15}.book-symbol{font-family:Georgia,serif;color:#f8e0a9;font-size:45px;line-height:1;text-shadow:0 2px 10px #0003}.save{position:absolute;z-index:1;right:13px;top:13px;border:1px solid #ffffff65;border-radius:50%;color:#fff5dc;background:#0004;width:34px;height:34px;display:grid;place-items:center;font-size:19px}.save[aria-pressed=true]{background:#f1d38c;color:#25291d}.book-body{padding:20px;display:flex;flex-direction:column;flex:1}.book-body .caps{color:var(--muted);letter-spacing:.12em;font-size:10px;margin-bottom:8px}.book-body h3{margin-bottom:8px}.book-body p{color:var(--muted);font-size:14px;margin-bottom:18px}.read{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;display:flex;align-items:center;justify-content:space-between;color:var(--text);text-decoration:none;font-weight:650;font-size:14px}.read:hover{text-decoration:underline}.source{font-size:12px;color:var(--muted);margin-top:5px}.foot{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 44px;color:var(--muted);font-size:13px}.empty{padding:40px 20px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}.skip{position:absolute;left:10px;top:-100px;background:var(--paper);color:var(--text);padding:12px;z-index:10}.skip:focus{top:10px}
+@media(max-width:800px){.gate{grid-template-columns:1fr}.cover{min-height:340px;padding:56px 16px}.cover:before{inset:14px}.cover:after{inset:20px}.emblem{width:72px;height:72px;margin-bottom:17px}.cross{width:6px;height:40px}.cross:after{top:10px;left:-14px;width:34px;height:6px}.cover p{font-size:17px}.ornament{margin:14px 0}.entry{padding:36px 22px 48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.header .shell{padding:10px 18px;min-height:64px}.shell{padding:0 18px}.toolbar{align-items:stretch;flex-direction:column}.search{max-width:none}}
+@media(max-width:490px){.grid{grid-template-columns:1fr}.hero{margin:20px 0;border-radius:12px}.header .shell{flex-wrap:wrap;gap:8px}.header .actions{margin-left:auto}.book-top{height:124px}.brand{font-size:14px}.actions .ghost{padding:6px 9px}.cover h1{font-size:clamp(25px,7vw,38px)}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main id="gate" class="gate">
+<section class="cover" aria-label="Portada">
+<div class="emblem" aria-hidden="true"><div class="cross"></div></div>
+<div class="caps">Biblioteca de Escrituras</div>
+<h1>YHWHYJESUCRISTO</h1>
+<div class="ornament" aria-hidden="true">✦</div>
+<p>Fe · Lectura · Sabiduría</p>
+</section>
+<section class="entry"><div class="entry-inner">
+<div class="caps">Acceso a la biblioteca</div>
+<h2>Bienvenido</h2>
+<p class="muted">Resuelve la verificación para acceder a las Escrituras y explorar la colección de textos religiosos.</p>
+<form id="captcha">
+<div class="challenge">
+<div class="challenge-top"><strong class="question" id="question" aria-live="polite"></strong><button class="refresh" type="button" id="refresh">↻ Otro reto</button></div>
+<label class="field" for="answer">Escribe el resultado</label>
+<input id="answer" type="text" inputmode="numeric" autocomplete="off" required maxlength="3" placeholder="Resultado">
+</div>
+<div id="feedback" class="status" role="status" aria-live="polite"></div>
+<button class="primary" type="submit">Verificar y entrar <span aria-hidden="true">→</span></button>
+</form>
+<p class="gate-note">Verificación local de demostración. No requiere registro ni recopila datos personales.</p>
+<noscript>Activa JavaScript para usar la verificación y la biblioteca.</noscript>
+</div></section>
+</main>
+<div id="library" hidden>
+<a class="skip" href="#catalog">Ir al catálogo</a>
+<header class="header"><div class="shell"><a class="brand" href="#"><span class="mini-cross" aria-hidden="true">✝</span>YHWHYJESUCRISTO</a><div class="actions"><button id="theme" class="ghost" aria-label="Cambiar tema">☾ Noche</button><button id="exit" class="ghost">Salir</button></div></div></header>
+<main class="shell" id="catalog" tabindex="-1">
+<section class="hero"><div class="caps">Biblioteca de Escrituras</div><h2>Un espacio para la fe y la lectura</h2><p>Consulta distintas Biblias y descubre una colección de textos de otras tradiciones religiosas.</p>
+<div class="quick"><a href="https://ebible.org/spaRV1909/PSA001.htm" target="_blank" rel="noopener noreferrer">Salmos ↗</a><a href="https://ebible.org/spaRV1909/PRO01.htm" target="_blank" rel="noopener noreferrer">Proverbios ↗</a><a href="https://ebible.org/spaRV1909/JHN01.htm" target="_blank" rel="noopener noreferrer">Evangelio de Juan ↗</a></div></section>
+<div class="toolbar"><div><h2>Explora la biblioteca</h2><p class="muted small" id="count" aria-live="polite"></p></div><div class="search"><label for="search" class="field">Buscar por libro o tradición</label><input id="search" type="search" placeholder="Ej. Biblia, Corán, Talmud"></div></div>
+<div class="filters" id="filters" aria-label="Filtrar colección"><button class="filter" data-filter="all" aria-pressed="true">Todos</button><button class="filter" data-filter="bible" aria-pressed="false">Biblias</button><button class="filter" data-filter="other" aria-pressed="false">Otras tradiciones</button><button class="filter" data-filter="saved" aria-pressed="false">Favoritos</button></div>
+<section id="bibles"><div class="section-title"><h2>Las Biblias</h2></div><div class="grid" id="bibleGrid"></div></section>
+<section id="others"><div class="section-title"><h2>Otras tradiciones religiosas</h2></div><div class="grid" id="otherGrid"></div></section>
+<p id="empty" class="empty" hidden>No hay libros que coincidan con tu búsqueda o filtro.</p>
+<footer class="foot"><strong>YHWHYJESUCRISTO</strong><p>Las obras conservan su contexto y tradición. Los enlaces abren bibliotecas externas; la disponibilidad y los derechos corresponden a cada proveedor. Los favoritos y el tema se guardan únicamente en este navegador.</p></footer>
+</main></div>
+<script>
+"use strict";
+const books=[
+{id:"cat",group:"bible",title:"Biblia católica",tradition:"Cristianismo · Católica",description:"Sagrada Biblia en español, versión oficial de la Conferencia Episcopal Española.",site:"Vaticano",url:"https://www.vatican.va/content/bibbia/es.html",symbol:"✝",color:"#755047"},
+{id:"ev",group:"bible",title:"Biblia evangélica",tradition:"Cristianismo · Evangélica",description:"Reina-Valera 1909. Antiguo y Nuevo Testamento en español.",site:"eBible",url:"https://ebible.org/spaRV1909/",symbol:"✦",color:"#294338"},
+{id:"ec",group:"bible",title:"Biblia interconfesional",tradition:"Cristianismo · Ecuménica",description:"Traducción Interconfesional en español (BTI), preparada mediante cooperación entre iglesias.",site:"YouVersion",url:"https://www.bible.com/es-ES/versions/214",symbol:"✧",color:"#4b576c"},
+{id:"mor",group:"other",title:"Libro de Mormón",tradition:"Santos de los Últimos Días",description:"Colección de escrituras de esta tradición, en su edición oficial en español.",site:"Iglesia de Jesucristo de los Santos de los Últimos Días",url:"https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=spa",symbol:"❖",color:"#4c5761"},
+{id:"qur",group:"other",title:"El Corán",tradition:"Islam",description:"Texto árabe, traducciones al español y recursos de lectura y audio.",site:"Quran.com",url:"https://quran.com/es?translations=131%2C51",symbol:"۞",color:"#396352"},
+{id:"tal",group:"other",title:"Talmud",tradition:"Judaísmo rabínico",description:"Tradiciones, discusiones e interpretaciones rabínicas. Colección principalmente en hebreo e inglés.",site:"Sefaria",url:"https://www.sefaria.org/texts/Talmud?lang=en",symbol:"✡",color:"#3d4f72"},
+{id:"tor",group:"other",title:"Tanaj y Torá",tradition:"Judaísmo",description:"Textos de la Biblia hebrea y otros escritos disponibles en español.",site:"Sefaria",url:"https://www.sefaria.org/translations/es",symbol:"✡",color:"#6c5542"},
+{id:"git",group:"other",title:"Bhagavad-gītā",tradition:"Hinduismo",description:"Edición comentada en español de un texto central de la tradición hindú.",site:"Vedabase",url:"https://vedabase.io/es/library/bg/",symbol:"ॐ",color:"#8b5c39"}
+];
+const $=id=>document.getElementById(id);
+const storage={get(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}},set(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}};
+let stored=storage.get("yhw-favorites",[]), favorites=new Set(Array.isArray(stored)?stored.filter(x=>typeof x==="string"):[]);
+let expected=0,filter="all";
+function newChallenge(){const nums=new Uint32Array(2);crypto.getRandomValues(nums);const a=2+nums[0]%12,b=1+nums[1]%9;expected=a+b;$("question").textContent=a+" + "+b+" = ?";$("answer").value=""}
+function showLibrary(){ $("gate").hidden=true;$("library").hidden=false;window.scrollTo(0,0);render();$("catalog").focus();}
+function showGate(){ $("library").hidden=true;$("gate").hidden=false;$("feedback").textContent="";newChallenge();window.scrollTo(0,0);$("answer").focus();}
+$("captcha").addEventListener("submit",e=>{e.preventDefault();const value=$("answer").value.trim();if(/^\d+$/.test(value)&&Number(value)===expected){$("feedback").textContent="";showLibrary()}else{newChallenge();$("feedback").textContent="Resultado incorrecto. Intenta con el nuevo reto.";$("answer").focus()}});
+$("refresh").addEventListener("click",()=>{newChallenge();$("feedback").textContent="";$("answer").focus()});
+$("exit").addEventListener("click",showGate);
+function normalize(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function card(book){
+ const article=document.createElement("article");article.className="book";
+ const top=document.createElement("div");top.className="book-top";top.style.setProperty("--cover",book.color);
+ const symbol=document.createElement("span");symbol.className="book-symbol";symbol.setAttribute("aria-hidden","true");symbol.textContent=book.symbol;top.append(symbol);
+ const star=document.createElement("button");star.type="button";star.className="save";
+ function updateStar(){const saved=favorites.has(book.id);star.textContent=saved?"★":"☆";star.setAttribute("aria-pressed",saved);star.setAttribute("aria-label",(saved?"Quitar de favoritos: ":"Añadir a favoritos: ")+book.title)}
+ updateStar();star.addEventListener("click",()=>{if(favorites.has(book.id))favorites.delete(book.id);else favorites.add(book.id);storage.set("yhw-favorites",[...favorites]);if(filter==="saved")render();else updateStar()});top.append(star);
+ const body=document.createElement("div");body.className="book-body";
+ const category=document.createElement("div");category.className="caps";category.textContent=book.tradition;
+ const title=document.createElement("h3");title.textContent=book.title;
+ const desc=document.createElement("p");desc.textContent=book.description;
+ const link=document.createElement("a");link.className="read";link.href=book.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir lectura ↗";link.setAttribute("aria-label","Abrir "+book.title+" en "+book.site+" (nueva pestaña)");
+ const source=document.createElement("div");source.className="source";source.textContent=book.site;
+ body.append(category,title,desc,link,source);article.append(top,body);return article
+}
+function render(){const query=normalize($("search").value.trim()), selected=books.filter(b=>(filter==="all"||filter===b.group||(filter==="saved"&&favorites.has(b.id)))&&normalize([b.title,b.description,b.tradition,b.site].join(" ")).includes(query));const bib=selected.filter(b=>b.group==="bible"),other=selected.filter(b=>b.group==="other");$("bibleGrid").replaceChildren(...bib.map(card));$("otherGrid").replaceChildren(...other.map(card));$("bibles").hidden=!bib.length;$("others").hidden=!other.length;$("empty").hidden=selected.length>0;$("count").textContent=selected.length+(selected.length===1?" obra disponible":" obras disponibles")}
+$("search").addEventListener("input",render);$("filters").addEventListener("click",e=>{const button=e.target.closest("button[data-filter]");if(!button)return;filter=button.dataset.filter;for(const item of $("filters").querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===button));render()});
+function applyTheme(theme){document.documentElement.dataset.theme=theme;$("theme").textContent=theme==="dark"?"☀ Día":"☾ Noche";storage.set("yhw-theme",theme)}
+$("theme").addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));applyTheme(storage.get("yhw-theme","light")==="dark"?"dark":"light");newChallenge();render()
+</script>
+</body>
+</html>
