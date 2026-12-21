@@ -71,16 +71,16 @@
 </main>
 <div id="library" hidden>
 <a class="skip" href="#catalog">Ir al catálogo</a>
-<header class="header"><div class="shell"><a class="brand" href="#"><span class="mini-cross" aria-hidden="true">✝</span>YHWHYJESUCRISTO</a><div class="actions"><span class="account-label" id="account-label">Visitante</span><button id="theme" class="ghost" aria-label="Cambiar tema">☾ Noche</button><button id="exit" class="ghost">Cerrar sesión</button></div></div></header>
+<header class="header"><div class="shell"><a class="brand" href="#"><span class="mini-cross" aria-hidden="true">✝</span>YHWHYJESUCRISTO</a><div class="actions"><span class="account-label" id="account-label">Visitante</span><button id="admin-toggle" class="ghost" hidden>Administración</button><button id="theme" class="ghost" aria-label="Cambiar tema">☾ Noche</button><button id="exit" class="ghost">Cerrar sesión</button></div></div></header>
 <main class="shell" id="catalog" tabindex="-1">
 <section class="hero"><div class="caps">Biblioteca de Escrituras</div><h2>Un espacio para la fe y la lectura</h2><p>Consulta distintas Biblias y descubre una colección de textos de otras tradiciones religiosas.</p>
 <div class="quick"><a href="https://ebible.org/spaRV1909/PSA001.htm" target="_blank" rel="noopener noreferrer">Salmos ↗</a><a href="https://ebible.org/spaRV1909/PRO01.htm" target="_blank" rel="noopener noreferrer">Proverbios ↗</a><a href="https://ebible.org/spaRV1909/JHN01.htm" target="_blank" rel="noopener noreferrer">Evangelio de Juan ↗</a></div></section>
-<div class="toolbar"><div><h2>Explora la biblioteca</h2><p class="muted small" id="count" aria-live="polite"></p></div><div class="search"><label for="search" class="field">Buscar por libro o tradición</label><input id="search" type="search" placeholder="Ej. Biblia, Corán, Talmud"></div></div>
+<section id="admin-panel" class="auth-note" hidden><h2>Administración</h2><p class="muted" id="admin-stats" role="status"></p><button class="ghost" id="admin-refresh">Actualizar</button></section><p id="sync-status" class="auth-status" role="status" aria-live="polite"></p><div class="toolbar"><div><h2>Explora la biblioteca</h2><p class="muted small" id="count" aria-live="polite"></p></div><div class="search"><label for="search" class="field">Buscar por libro o tradición</label><input id="search" type="search" placeholder="Ej. Biblia, Corán, Talmud"></div></div>
 <div class="filters" id="filters" aria-label="Filtrar colección"><button class="filter" data-filter="all" aria-pressed="true">Todos</button><button class="filter" data-filter="bible" aria-pressed="false">Biblias</button><button class="filter" data-filter="other" aria-pressed="false">Otras tradiciones</button><button class="filter" data-filter="saved" aria-pressed="false">Favoritos</button></div>
 <section id="bibles"><div class="section-title"><h2>Las Biblias</h2></div><div class="grid" id="bibleGrid"></div></section>
 <section id="others"><div class="section-title"><h2>Otras tradiciones religiosas</h2></div><div class="grid" id="otherGrid"></div></section>
 <p id="empty" class="empty" hidden>No hay libros que coincidan con tu búsqueda o filtro.</p>
-<footer class="foot"><strong>YHWHYJESUCRISTO</strong><p>Las obras conservan su contexto y tradición. Los enlaces abren bibliotecas externas; la disponibilidad y los derechos corresponden a cada proveedor. Las cuentas se gestionan mediante Supabase Auth. Los favoritos y el tema se guardan únicamente en este navegador; no se sincronizan entre dispositivos.</p></footer>
+<footer class="foot"><strong>YHWHYJESUCRISTO</strong><p>Las obras conservan su contexto y tradición. Los enlaces abren bibliotecas externas; la disponibilidad y los derechos corresponden a cada proveedor. Las cuentas se gestionan mediante Supabase Auth. Con cuenta, los favoritos y el tema se sincronizan de forma privada. En modo visitante se guardan en este navegador. Contamos aperturas de la biblioteca de forma agregada, sin registrar qué obras consulta cada persona.</p></footer>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -97,7 +97,7 @@ try {
  }
 } catch {client=null;}
 
-const books=[
+let books=[
 {id:"cat",group:"bible",title:"Biblia católica",tradition:"Cristianismo · Católica",description:"Sagrada Biblia en español, versión oficial de la Conferencia Episcopal Española.",site:"Vaticano",url:"https://www.vatican.va/content/bibbia/es.html",symbol:"✝",color:"#755047"},
 {id:"ev",group:"bible",title:"Biblia evangélica",tradition:"Cristianismo · Evangélica",description:"Reina-Valera 1909. Antiguo y Nuevo Testamento en español.",site:"eBible",url:"https://ebible.org/spaRV1909/",symbol:"✦",color:"#294338"},
 {id:"ec",group:"bible",title:"Biblia interconfesional",tradition:"Cristianismo · Ecuménica",description:"Traducción Interconfesional en español (BTI), preparada mediante cooperación entre iglesias.",site:"YouVersion",url:"https://www.bible.com/es-ES/versions/214",symbol:"✧",color:"#4b576c"},
@@ -109,12 +109,91 @@ const books=[
 ];
 const $=id=>document.getElementById(id);
 const storage={get(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}},set(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}};
+let syncEpoch=0, syncing=false, pendingWrites=Promise.resolve(), visitRecorded=false;
 let favorites=new Set(), favoriteKey="yhw-favorites:guest", expected=0,filter="all",mode="login",busy=false,activeUser=null,recoveryActive=false;
 function loadFavorites(user){favoriteKey="yhw-favorites:"+(user?user.id:"guest");const saved=storage.get(favoriteKey,[]);favorites=new Set(Array.isArray(saved)?saved.filter(x=>typeof x==="string"):[]);filter="all";$("search").value="";for(const b of $("filters").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.filter==="all"))}
+
+function syncStatus(message){$("sync-status").textContent=message}
+function pendingKey(user){return "yhw-pending:"+user.id}
+function storedPending(user){const p=storage.get(pendingKey(user),{});return p&&typeof p==="object"&&!Array.isArray(p)?p:{}}
+function queueFavorite(user,id,saved){const p=storedPending(user);p[id]=saved;storage.set(pendingKey(user),p)}
+function queueTheme(user,theme){storage.set("yhw-pending-theme:"+user.id,theme)}
+function ownContext(user,epoch){return activeUser?.id===user.id&&syncEpoch===epoch}
+async function loadCatalog(){
+ if(!client)return;
+ try{
+ const {data,error}=await client.from("library_books").select("id,group_name,title,tradition,description,site,url,symbol,color").order("sort_order");
+ if(error||!Array.isArray(data)||!data.length)return;
+ const valid=data.filter(b=>typeof b.id==="string"&&["bible","other"].includes(b.group_name)&&/^https:\/\//.test(b.url)&&/^#[0-9a-f]{6}$/i.test(b.color));
+ if(valid.length){books=valid.map(b=>({...b,group:b.group_name}));render()}
+ }catch{}
+}
+async function recordVisit(){
+ if(!client||visitRecorded)return;
+ visitRecorded=true;
+ try{await client.rpc("library_record_visit")}catch{}
+}
+async function refreshAdmin(user,epoch,show=false){
+ try{
+ const {data,error}=await client.rpc("library_admin_stats");
+ if(!ownContext(user,epoch))return;
+ $("admin-toggle").hidden=!!error||!data;
+ if(error||!data){$("admin-panel").hidden=true;return}
+ $("admin-stats").textContent="Usuarios registrados: "+data.users+" · Obras: "+data.books+" · Aperturas hoy: "+data.today+" · Aperturas totales: "+data.visits;
+ if(show)$("admin-panel").hidden=false;
+ }catch{}
+}
+async function flushPending(user,epoch){
+ if(!ownContext(user,epoch))return false;
+ let p=storedPending(user);
+ for(const [id,saved] of Object.entries(p)){
+  if(!ownContext(user,epoch))return false;
+  if(typeof saved!=="boolean"||!books.some(b=>b.id===id))continue;
+  let response=saved?await client.from("library_favorites").upsert({user_id:user.id,book_id:id},{onConflict:"user_id,book_id",ignoreDuplicates:true}):await client.from("library_favorites").delete().eq("user_id",user.id).eq("book_id",id);
+  if(response.error)throw response.error;
+  const now=storedPending(user);if(now[id]===saved){delete now[id];storage.set(pendingKey(user),now)}
+ }
+ const theme=storage.get("yhw-pending-theme:"+user.id,null);
+ if(["light","dark"].includes(theme)&&ownContext(user,epoch)){
+  const {error}=await client.from("library_preferences").upsert({user_id:user.id,theme},{onConflict:"user_id"});
+  if(error)throw error;
+  if(storage.get("yhw-pending-theme:"+user.id,null)===theme)storage.set("yhw-pending-theme:"+user.id,null);
+ }
+ return ownContext(user,epoch)
+}
+async function syncAccount(user,epoch){
+ if(!client||!ownContext(user,epoch))return;
+ syncing=true;render();$("theme").disabled=true;syncStatus("Sincronizando tu cuenta…");
+ try{
+  if(!storage.get("yhw-migrated:"+user.id,false)){
+   for(const id of favorites)if(books.some(b=>b.id===id)&&!(id in storedPending(user)))queueFavorite(user,id,true);
+   storage.set("yhw-migrated:"+user.id,true);
+  }
+  if(!await flushPending(user,epoch))return;
+  const [f,p]=await Promise.all([client.from("library_favorites").select("book_id").eq("user_id",user.id),client.from("library_preferences").select("theme").eq("user_id",user.id).maybeSingle()]);
+  if(f.error||p.error)throw f.error||p.error;
+  if(!ownContext(user,epoch))return;
+  favorites=new Set(f.data.map(r=>r.book_id));storage.set(favoriteKey,[...favorites]);
+  if(p.data?.theme)applyTheme(p.data.theme);
+  syncStatus("Favoritos y tema sincronizados con tu cuenta.");
+ }catch{if(ownContext(user,epoch))syncStatus("Sin conexión con la base de datos. Usando tu copia local; los cambios pendientes se intentarán sincronizar de nuevo.")}
+ finally{if(ownContext(user,epoch)){syncing=false;$("theme").disabled=false;render()}}
+}
+function scheduleSync(user){
+ const epoch=syncEpoch;
+ pendingWrites=pendingWrites.catch(()=>{}).then(async()=>{
+  if(!ownContext(user,epoch))return;
+  try{await flushPending(user,epoch);if(ownContext(user,epoch))syncStatus("Cambios guardados en tu cuenta.")}
+  catch{if(ownContext(user,epoch))syncStatus("Guardado localmente; pendiente de sincronización.")}
+ });
+}
+$("admin-toggle").addEventListener("click",()=>{if(!activeUser)return;if(!$("admin-panel").hidden){$("admin-panel").hidden=true;return}refreshAdmin(activeUser,syncEpoch,true)});
+$("admin-refresh").addEventListener("click",()=>{if(activeUser)refreshAdmin(activeUser,syncEpoch,true)});
+window.addEventListener("online",()=>{if(activeUser)scheduleSync(activeUser);loadCatalog()});
 function newChallenge(){const nums=new Uint32Array(2);crypto.getRandomValues(nums);const a=2+nums[0]%12,b=1+nums[1]%9;expected=a+b;$("question").textContent=a+" + "+b+" = ?";$("answer").value=""}
 function feedback(message,error=false){$("feedback").textContent=message;$("feedback").dataset.error=String(error)}
-function showLibrary(user=null){activeUser=user;loadFavorites(user);$("account-label").textContent=user?(user.user_metadata?.display_name||user.email||"Mi cuenta"):"Visitante";$("exit").textContent=user?"Cerrar sesión":"Salir";$("password").value="";$("repeat-password").value="";$("gate").hidden=true;$("library").hidden=false;window.scrollTo(0,0);render();$("catalog").focus()}
-function showGate(){activeUser=null;$("email").value="";$("name").value="";$("library").hidden=true;$("gate").hidden=false;setMode(client?"login":"guest");window.scrollTo(0,0);$("auth-title").setAttribute("tabindex","-1");$("auth-title").focus()}
+function showLibrary(user=null){const epoch=++syncEpoch;activeUser=user;syncing=!!user;$("admin-toggle").hidden=true;$("admin-panel").hidden=true;$("theme").disabled=!!user;syncStatus(user?"Conectando tu cuenta…":"Modo visitante: los favoritos se guardan solo en este navegador.");loadFavorites(user);$("account-label").textContent=user?(user.user_metadata?.display_name||user.email||"Mi cuenta"):"Visitante";$("exit").textContent=user?"Cerrar sesión":"Salir";$("password").value="";$("repeat-password").value="";$("gate").hidden=true;$("library").hidden=false;window.scrollTo(0,0);render();$("catalog").focus();setTimeout(()=>{if(syncEpoch!==epoch)return;recordVisit();if(user){pendingWrites.catch(()=>{}).then(()=>{if(ownContext(user,epoch))syncAccount(user,epoch)});refreshAdmin(user,epoch)}},0)}
+function showGate(){++syncEpoch;activeUser=null;syncing=false;$("theme").disabled=false;$("admin-toggle").hidden=true;$("admin-panel").hidden=true;$("email").value="";$("name").value="";$("library").hidden=true;$("gate").hidden=false;setMode(client?"login":"guest");window.scrollTo(0,0);$("auth-title").setAttribute("tabindex","-1");$("auth-title").focus()}
 const labels={login:["Bienvenido","Ingresa con tu correo electrónico.","Iniciar sesión →"],signup:["Crea tu cuenta","Regístrate tú mismo con tu correo electrónico.","Crear mi cuenta →"],guest:["Bienvenido","Resuelve la verificación para explorar la biblioteca sin cuenta.","Verificar y entrar →"],reset:["Recupera tu acceso","Envía un enlace de recuperación a tu correo electrónico.","Enviar enlace →"],update:["Nueva contraseña","Establece una contraseña nueva para tu cuenta.","Guardar contraseña →"]};
 function setMode(next){mode=next;const [title,desc,button]=labels[next];$("auth-title").textContent=title;$("auth-description").textContent=desc;$("auth-submit").textContent=button;const isSignup=mode==="signup",isGuest=mode==="guest",isUpdate=mode==="update",hasEmail=!isGuest&&!isUpdate,hasPassword=!isGuest&&mode!=="reset",challenge=isGuest||isSignup;
  for(const item of $("auth-switch").querySelectorAll("button"))item.setAttribute("aria-pressed",String(item.dataset.mode===mode));
@@ -159,7 +238,7 @@ function card(book){
  const symbol=document.createElement("span");symbol.className="book-symbol";symbol.setAttribute("aria-hidden","true");symbol.textContent=book.symbol;top.append(symbol);
  const star=document.createElement("button");star.type="button";star.className="save";
  function updateStar(){const saved=favorites.has(book.id);star.textContent=saved?"★":"☆";star.setAttribute("aria-pressed",saved);star.setAttribute("aria-label",(saved?"Quitar de favoritos: ":"Añadir a favoritos: ")+book.title)}
- updateStar();star.addEventListener("click",()=>{if(favorites.has(book.id))favorites.delete(book.id);else favorites.add(book.id);storage.set(favoriteKey,[...favorites]);if(filter==="saved")render();else updateStar()});top.append(star);
+ updateStar();star.disabled=syncing;star.addEventListener("click",()=>{if(syncing)return;if(favorites.has(book.id))favorites.delete(book.id);else favorites.add(book.id);storage.set(favoriteKey,[...favorites]);if(activeUser){queueFavorite(activeUser,book.id,favorites.has(book.id));scheduleSync(activeUser)}if(filter==="saved")render();else updateStar()});top.append(star);
  const body=document.createElement("div");body.className="book-body";
  const category=document.createElement("div");category.className="caps";category.textContent=book.tradition;
  const title=document.createElement("h3");title.textContent=book.title;
@@ -171,7 +250,7 @@ function card(book){
 function render(){const query=normalize($("search").value.trim()), selected=books.filter(b=>(filter==="all"||filter===b.group||(filter==="saved"&&favorites.has(b.id)))&&normalize([b.title,b.description,b.tradition,b.site].join(" ")).includes(query));const bib=selected.filter(b=>b.group==="bible"),other=selected.filter(b=>b.group==="other");$("bibleGrid").replaceChildren(...bib.map(card));$("otherGrid").replaceChildren(...other.map(card));$("bibles").hidden=!bib.length;$("others").hidden=!other.length;$("empty").hidden=selected.length>0;$("count").textContent=selected.length+(selected.length===1?" obra disponible":" obras disponibles")}
 $("search").addEventListener("input",render);$("filters").addEventListener("click",e=>{const button=e.target.closest("button[data-filter]");if(!button)return;filter=button.dataset.filter;for(const item of $("filters").querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===button));render()});
 function applyTheme(theme){document.documentElement.dataset.theme=theme;$("theme").textContent=theme==="dark"?"☀ Día":"☾ Noche";storage.set("yhw-theme",theme)}
-$("theme").addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));applyTheme(storage.get("yhw-theme","light")==="dark"?"dark":"light");setMode(client?"login":"guest");render()
+$("theme").addEventListener("click",()=>{if(syncing)return;const theme=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme(theme);if(activeUser){queueTheme(activeUser,theme);scheduleSync(activeUser)}});applyTheme(storage.get("yhw-theme","light")==="dark"?"dark":"light");setMode(client?"login":"guest");render();loadCatalog()
 </script>
 </body>
 </html>
