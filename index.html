@@ -31,6 +31,8 @@
 .auth-status{font-size:13px;min-height:22px;color:var(--text);margin:10px 0;overflow-wrap:anywhere}.auth-status[data-error=true]{color:#9c3a24}[data-theme=dark] .auth-status[data-error=true]{color:#ffd1b6}
 .account-label{font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center;color:var(--muted)}.entry .challenge{margin:14px 0 8px}
 @media(max-width:490px){.account-label{max-width:100px}}
+
+.recovery-dialog{width:min(94vw,560px);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--paper);color:var(--text);box-shadow:var(--shadow)}.recovery-dialog::backdrop{background:#0009}.recovery-dialog h2{margin:0 0 12px}.recovery-dialog form{margin:16px 0}.recovery-dialog textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;resize:vertical}.recovery-dialog input[type=checkbox]{width:auto}.recovery-dialog input[type=file]{width:100%;font-size:13px}.recovery-case{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.recovery-case .ghost{margin:4px 4px 4px 0}.recovery-code{overflow-wrap:anywhere;font-family:monospace;user-select:all}.recovery-dialog input[type=checkbox]{display:inline-block;margin-right:6px}.recover-mfa{max-width:320px}.recovery-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 </style>
 </head>
 <body>
@@ -65,17 +67,19 @@
 <button class="primary" type="submit" id="auth-submit">Iniciar sesión →</button>
 <div class="auth-actions"><button type="button" id="forgot" class="auth-link">¿Olvidaste tu contraseña?</button><button type="button" id="back-login" class="auth-link" hidden>Volver a iniciar sesión</button></div>
 </form>
+<p><button type="button" class="auth-link" id="help-open">Necesito ayuda del administrador</button></p>
 <p class="gate-note">Registro mediante correo electrónico y Supabase Auth. El reto matemático es una verificación local, no una protección profesional contra bots.</p>
 <noscript>Activa JavaScript para usar la verificación y la biblioteca.</noscript>
 </div></section>
 </main>
+<dialog id="recovery-dialog" class="recovery-dialog"><div class="recovery-row"><h2>Recuperar mi cuenta</h2><button class="ghost" id="help-close" type="button">Cerrar</button></div><p>Primero intenta recuperar tu contraseña por correo. Si necesitas atención del administrador, presenta una solicitud. No incluyas contraseñas, códigos, ni números de DUI en el mensaje.</p><form id="help-request"><label class="field" for="help-email">Correo registrado en tu cuenta</label><input id="help-email" type="email" required maxlength="254" autocomplete="email" placeholder="correo@ejemplo.com"><label class="field" for="help-reason">Explica por qué necesitas ayuda</label><textarea id="help-reason" minlength="10" maxlength="500" required placeholder="No puedo acceder a mi cuenta…"></textarea><p class="muted small">Solo el administrador podrá revisar tu solicitud. No envíes un documento hasta que te lo solicite.</p><button class="primary" type="submit" id="help-send">Solicitar restablecimiento</button></form><hr><form id="help-lookup"><label class="field" for="help-code">Código privado de seguimiento</label><input id="help-code" autocomplete="off" maxlength="36" placeholder="Introduce el código de tu solicitud" required><button class="ghost" type="submit">Consultar estado</button></form><div id="help-result" role="status" aria-live="polite" class="auth-note" hidden></div><form id="help-upload" hidden><h3>Documento solicitado por el administrador</h3><p>Sube una imagen de tu DUI en JPG o PNG, máximo 5 MB. Oculta el número de identidad, domicilio y demás datos no necesarios; deja visibles únicamente los datos solicitados para la revisión. La imagen no estará disponible públicamente. El administrador debe eliminarla al terminar la revisión. Un documento por sí solo no demuestra que la cuenta sea tuya.</p><label class="field" for="help-file">Imagen del documento</label><input type="file" id="help-file" accept="image/jpeg,image/png" required><p><label><input id="help-consent" type="checkbox" required>Autorizo el uso de esta imagen exclusivamente para revisar mi solicitud de recuperación.</label></p><button type="submit" class="primary" id="help-upload-send">Enviar documento de forma privada</button></form><p class="muted small">No compartas tu código de seguimiento. El restablecimiento se realiza mediante un enlace al correo registrado; no se cambia la contraseña sin verificar el acceso.</p></dialog>
 <div id="library" hidden>
 <a class="skip" href="#catalog">Ir al catálogo</a>
 <header class="header"><div class="shell"><a class="brand" href="#"><span class="mini-cross" aria-hidden="true">✝</span>YHWHYJESUCRISTO</a><div class="actions"><span class="account-label" id="account-label">Visitante</span><button id="admin-toggle" class="ghost" hidden>Administración</button><button id="theme" class="ghost" aria-label="Cambiar tema">☾ Noche</button><button id="exit" class="ghost">Cerrar sesión</button></div></div></header>
 <main class="shell" id="catalog" tabindex="-1">
 <section class="hero"><div class="caps">Biblioteca de Escrituras</div><h2>Un espacio para la fe y la lectura</h2><p>Consulta distintas Biblias y descubre una colección de textos de otras tradiciones religiosas.</p>
 <div class="quick"><a href="https://ebible.org/spaRV1909/PSA001.htm" target="_blank" rel="noopener noreferrer">Salmos ↗</a><a href="https://ebible.org/spaRV1909/PRO01.htm" target="_blank" rel="noopener noreferrer">Proverbios ↗</a><a href="https://ebible.org/spaRV1909/JHN01.htm" target="_blank" rel="noopener noreferrer">Evangelio de Juan ↗</a></div></section>
-<section id="admin-panel" class="auth-note" hidden><h2>Administración</h2><p class="muted" id="admin-stats" role="status"></p><button class="ghost" id="admin-refresh">Actualizar</button></section><p id="sync-status" class="auth-status" role="status" aria-live="polite"></p><div class="toolbar"><div><h2>Explora la biblioteca</h2><p class="muted small" id="count" aria-live="polite"></p></div><div class="search"><label for="search" class="field">Buscar por libro o tradición</label><input id="search" type="search" placeholder="Ej. Biblia, Corán, Talmud"></div></div>
+<section id="admin-panel" class="auth-note" hidden><h2>Administración</h2><p class="muted" id="admin-stats" role="status"></p><button class="ghost" id="admin-refresh">Actualizar</button><hr><h3>Solicitudes de recuperación</h3><p class="muted small">Los documentos son privados. Comprueba la identidad mediante evidencia previa de titularidad; nunca cambies correos ni contraseñas basándote solo en el DUI. Elimina el documento al finalizar.</p><div id="recovery-admin-status" class="auth-status" role="status"></div><div id="recovery-mfa" class="recover-mfa" hidden><button class="ghost" id="mfa-start">Configurar o verificar segundo factor</button><div id="mfa-enroll" hidden><p>Agrega este código a tu aplicación autenticadora. No lo compartas.</p><img id="mfa-qr" alt="Código QR de autenticación" style="width:150px;max-width:100%" hidden><p id="mfa-secret" class="recovery-code"></p></div><form id="mfa-verify" hidden><label class="field" for="mfa-code">Código de seis dígitos de tu autenticador</label><input id="mfa-code" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required><button class="ghost" type="submit">Verificar</button></form></div><button class="ghost" id="recovery-admin-refresh" hidden>Actualizar solicitudes</button><div id="recovery-admin-list"></div></section><p id="sync-status" class="auth-status" role="status" aria-live="polite"></p><div class="toolbar"><div><h2>Explora la biblioteca</h2><p class="muted small" id="count" aria-live="polite"></p></div><div class="search"><label for="search" class="field">Buscar por libro o tradición</label><input id="search" type="search" placeholder="Ej. Biblia, Corán, Talmud"></div></div>
 <div class="filters" id="filters" aria-label="Filtrar colección"><button class="filter" data-filter="all" aria-pressed="true">Todos</button><button class="filter" data-filter="bible" aria-pressed="false">Biblias</button><button class="filter" data-filter="other" aria-pressed="false">Otras tradiciones</button><button class="filter" data-filter="saved" aria-pressed="false">Favoritos</button></div>
 <section id="bibles"><div class="section-title"><h2>Las Biblias</h2></div><div class="grid" id="bibleGrid"></div></section>
 <section id="others"><div class="section-title"><h2>Otras tradiciones religiosas</h2></div><div class="grid" id="otherGrid"></div></section>
@@ -140,7 +144,7 @@ async function refreshAdmin(user,epoch,show=false){
  $("admin-toggle").hidden=!!error||!data;
  if(error||!data){$("admin-panel").hidden=true;return}
  $("admin-stats").textContent="Usuarios registrados: "+data.users+" · Obras: "+data.books+" · Aperturas hoy: "+data.today+" · Aperturas totales: "+data.visits;
- if(show)$("admin-panel").hidden=false;
+ if(show){$("admin-panel").hidden=false;loadRecoveryAdmin()}
  }catch{}
 }
 async function flushPending(user,epoch){
@@ -190,10 +194,95 @@ function scheduleSync(user){
 $("admin-toggle").addEventListener("click",()=>{if(!activeUser)return;if(!$("admin-panel").hidden){$("admin-panel").hidden=true;return}refreshAdmin(activeUser,syncEpoch,true)});
 $("admin-refresh").addEventListener("click",()=>{if(activeUser)refreshAdmin(activeUser,syncEpoch,true)});
 window.addEventListener("online",()=>{if(activeUser)scheduleSync(activeUser);loadCatalog()});
+
+const recoveryBucket="library-recovery-private";
+const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let currentRecoveryCode=null, recoveryBusy=false, mfaFactor=null, mfaBusy=false;
+function helpMessage(message){$("help-result").hidden=false;$("help-result").textContent=message}
+$("help-open").addEventListener("click",()=>{$("help-email").value=$("email").value;$("recovery-dialog").showModal()});
+$("help-close").addEventListener("click",()=>{$("recovery-dialog").close()});
+$("recovery-dialog").addEventListener("close",()=>{currentRecoveryCode=null;$("help-file").value="";$("help-consent").checked=false;$("help-upload").hidden=true;$("help-result").hidden=true;$("help-email").value="";$("help-reason").value="";$("help-code").value=""});
+async function lookupRecovery(code){
+ currentRecoveryCode=null;$("help-upload").hidden=true;$("help-file").value="";$("help-consent").checked=false;
+ if(!uuidPattern.test(code)){helpMessage("Revisa el código privado.");return}
+ const {data,error}=await client.rpc("library_recovery_status",{p_id:code});
+ if(error||!data){helpMessage("No se pudo consultar la solicitud. Revisa el código o intenta más tarde.");return}
+ const labels={pending:"Pendiente de revisión",upload_allowed:data.uploaded?"Documento recibido; pendiente de revisión":"El administrador autorizó el envío de un documento",expired:"El plazo de envío terminó",closed:"Solicitud cerrada"};
+ currentRecoveryCode=code;helpMessage((labels[data.state]||"Solicitud en revisión")+(data.state==="upload_allowed"&&!data.uploaded?" (plazo máximo de 48 horas).":"."));$("help-upload").hidden=!(data.state==="upload_allowed"&&!data.uploaded);
+}
+$("help-request").addEventListener("submit",async e=>{
+ e.preventDefault();if(recoveryBusy||!client)return;recoveryBusy=true;$("help-send").disabled=true;helpMessage("Enviando solicitud…");
+ try{const {data,error}=await client.rpc("library_recovery_submit",{p_email:$("help-email").value.trim(),p_reason:$("help-reason").value.trim()});if(error||!uuidPattern.test(data))throw error||Error();$("help-request").reset();$("help-code").value=data;helpMessage("Solicitud recibida. Guarda este código privado para consultar el estado: "+data);currentRecoveryCode=data;$("help-upload").hidden=true}
+ catch{helpMessage("No se pudo enviar. Comprueba los datos o espera antes de intentar de nuevo.")}
+ finally{recoveryBusy=false;$("help-send").disabled=false}
+});
+$("help-lookup").addEventListener("submit",async e=>{e.preventDefault();if(recoveryBusy||!client)return;recoveryBusy=true;try{await lookupRecovery($("help-code").value.trim())}catch{helpMessage("No se pudo consultar. Intenta más tarde.")}finally{recoveryBusy=false}});
+$("help-upload").addEventListener("submit",async e=>{
+ e.preventDefault();if(recoveryBusy||!currentRecoveryCode||!client||!$("help-consent").checked)return;
+ const file=$("help-file").files[0],code=currentRecoveryCode;
+ if(!file||!["image/jpeg","image/png"].includes(file.type)||file.size>5242880||file.size===0){helpMessage("Selecciona una imagen JPG o PNG de hasta 5 MB.");return}
+ recoveryBusy=true;$("help-upload-send").disabled=true;helpMessage("Enviando documento…");
+ try{
+ const {error}=await client.storage.from(recoveryBucket).upload(code+"/identity",file,{contentType:file.type,upsert:false,cacheControl:"0"});
+ if(error)throw error;$("help-file").value="";$("help-consent").checked=false;await lookupRecovery(code);
+ }catch{helpMessage("No se pudo enviar el documento. Revisa el estado y el plazo de la autorización.")}
+ finally{recoveryBusy=false;$("help-upload-send").disabled=false}
+});
+function adminRecoveryMsg(message){$("recovery-admin-status").textContent=message}
+function clearRecoveryAdmin(){
+ mfaFactor=null;$("mfa-code").value="";$("mfa-secret").textContent="";$("mfa-qr").removeAttribute("src");$("mfa-qr").hidden=true;$("mfa-enroll").hidden=true;$("mfa-verify").hidden=true;$("recovery-admin-list").replaceChildren();$("recovery-mfa").hidden=true;$("recovery-admin-refresh").hidden=true;
+}
+async function loadRecoveryAdmin(){
+ if(!activeUser||!client)return;
+ const epoch=syncEpoch,user=activeUser;
+ try{
+ const {data:allowed,error}=await client.rpc("library_recovery_admin");if(!ownContext(user,epoch))return;
+ if(error||!allowed){$("recovery-admin-list").replaceChildren();$("recovery-admin-refresh").hidden=true;$("recovery-mfa").hidden=false;adminRecoveryMsg("Verifica tu segundo factor para abrir expedientes.");return}
+ clearRecoveryAdmin();$("recovery-admin-refresh").hidden=false;adminRecoveryMsg("Cargando solicitudes…");
+ const {data,error:listError}=await client.rpc("library_recovery_list");if(!ownContext(user,epoch))return;if(listError||!Array.isArray(data))throw listError||Error();
+ adminRecoveryMsg(data.length?data.length+" solicitudes recientes.":"No hay solicitudes.");for(const item of data)$("recovery-admin-list").append(recoveryAdminCard(item));
+ }catch{if(ownContext(user,epoch))adminRecoveryMsg("No se pudieron consultar las solicitudes.")}
+}
+$("recovery-admin-refresh").addEventListener("click",loadRecoveryAdmin);
+$("mfa-start").addEventListener("click",async()=>{
+ if(mfaBusy||!activeUser)return;mfaBusy=true;$("mfa-start").disabled=true;const user=activeUser,epoch=syncEpoch;
+ try{
+ const list=await client.auth.mfa.listFactors();if(list.error)throw list.error;if(!ownContext(user,epoch))return;
+ const verified=list.data.totp?.find(f=>f.status==="verified");
+ if(verified){mfaFactor=verified.id;$("mfa-enroll").hidden=true}
+ else if(!mfaFactor){const {data,error}=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Biblioteca administración "+Date.now()});if(error)throw error;if(!ownContext(user,epoch))return;mfaFactor=data.id;$("mfa-secret").textContent=data.totp.secret;$("mfa-qr").src=data.totp.qr_code;$("mfa-qr").hidden=false;$("mfa-enroll").hidden=false}
+ $("mfa-verify").hidden=false;adminRecoveryMsg("Introduce el código de tu aplicación autenticadora.");
+ }catch{adminRecoveryMsg("No se pudo preparar el segundo factor. Intenta nuevamente.")}
+ finally{mfaBusy=false;$("mfa-start").disabled=false}
+});
+$("mfa-verify").addEventListener("submit",async e=>{
+ e.preventDefault();if(mfaBusy||!mfaFactor)return;mfaBusy=true;
+ try{const {error}=await client.auth.mfa.challengeAndVerify({factorId:mfaFactor,code:$("mfa-code").value.trim()});if(error)throw error;await loadRecoveryAdmin()}
+ catch{adminRecoveryMsg("No se pudo verificar el código. Intenta con uno vigente.")}
+ finally{mfaBusy=false;$("mfa-code").value=""}
+});
+function recoveryAdminCard(item){
+ const box=document.createElement("article");box.className="recovery-case";
+ const head=document.createElement("strong");head.textContent=item.email+" · "+({pending:"Pendiente",upload_allowed:"Carga autorizada",closed:"Cerrada"}[item.state]||item.state);
+ const reason=document.createElement("p");reason.textContent=item.reason;
+ const detail=document.createElement("p");detail.className="muted small";detail.textContent=new Date(item.created_at).toLocaleString("es-SV")+" · "+(item.uploaded?"Documento recibido":"Sin documento");
+ box.append(head,reason,detail);
+ function btn(label,fn){const b=document.createElement("button");b.className="ghost";b.type="button";b.textContent=label;b.addEventListener("click",async()=>{b.disabled=true;try{await fn()}catch{adminRecoveryMsg("No se pudo completar la operación.")}finally{b.disabled=false}});box.append(b)}
+ if(item.state!=="closed"&&!item.uploaded)btn("Autorizar carga por 48 h",async()=>{if(!confirm("¿Autorizar imagen de identidad durante 48 horas? Hazlo solo si resulta indispensable."))return;const {error}=await client.rpc("library_recovery_review",{p_id:item.id,p_action:"allow"});if(error)throw error;await loadRecoveryAdmin()});
+ if(item.uploaded){
+ btn("Descargar imagen privada",async()=>{const {data,error}=await client.storage.from(recoveryBucket).download(item.id+"/identity");if(error)throw error;const url=URL.createObjectURL(data);const a=document.createElement("a");a.href=url;a.download="identidad-"+item.id.slice(0,8)+(data.type==="image/png"?".png":".jpg");a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);adminRecoveryMsg("Imagen descargada. Elimina también cualquier copia local al finalizar.")});
+ btn("Eliminar documento",async()=>{if(!confirm("¿Eliminar definitivamente el documento de identidad de esta solicitud?"))return;const {error}=await client.storage.from(recoveryBucket).remove([item.id+"/identity"]);if(error)throw error;await loadRecoveryAdmin()});
+ }
+ if(item.state!=="closed"){
+ btn("Enviar enlace de recuperación",async()=>{if(!confirm("¿Enviar un enlace únicamente al correo registrado en la solicitud? El usuario deberá verificar ese correo; esto no cambia la contraseña."))return;const {error}=await client.auth.resetPasswordForEmail(item.email,{redirectTo:SITE_URL});if(error)throw error;adminRecoveryMsg("Solicitud de envío procesada. Si ese correo tiene una cuenta, recibirá el enlace.")});
+ btn("Cerrar solicitud",async()=>{if(item.uploaded){adminRecoveryMsg("Elimina primero el documento.");return}if(!confirm("¿Cerrar la solicitud de recuperación?"))return;const {error}=await client.rpc("library_recovery_review",{p_id:item.id,p_action:"close"});if(error)throw error;await loadRecoveryAdmin()});
+ }
+ return box
+}
 function newChallenge(){const nums=new Uint32Array(2);crypto.getRandomValues(nums);const a=2+nums[0]%12,b=1+nums[1]%9;expected=a+b;$("question").textContent=a+" + "+b+" = ?";$("answer").value=""}
 function feedback(message,error=false){$("feedback").textContent=message;$("feedback").dataset.error=String(error)}
-function showLibrary(user=null){const epoch=++syncEpoch;activeUser=user;syncing=!!user;$("admin-toggle").hidden=true;$("admin-panel").hidden=true;$("theme").disabled=!!user;syncStatus(user?"Conectando tu cuenta…":"Modo visitante: los favoritos se guardan solo en este navegador.");loadFavorites(user);$("account-label").textContent=user?(user.user_metadata?.display_name||user.email||"Mi cuenta"):"Visitante";$("exit").textContent=user?"Cerrar sesión":"Salir";$("password").value="";$("repeat-password").value="";$("gate").hidden=true;$("library").hidden=false;window.scrollTo(0,0);render();$("catalog").focus();setTimeout(()=>{if(syncEpoch!==epoch)return;recordVisit();if(user){pendingWrites.catch(()=>{}).then(()=>{if(ownContext(user,epoch))syncAccount(user,epoch)});refreshAdmin(user,epoch)}},0)}
-function showGate(){++syncEpoch;activeUser=null;syncing=false;$("theme").disabled=false;$("admin-toggle").hidden=true;$("admin-panel").hidden=true;$("email").value="";$("name").value="";$("library").hidden=true;$("gate").hidden=false;setMode(client?"login":"guest");window.scrollTo(0,0);$("auth-title").setAttribute("tabindex","-1");$("auth-title").focus()}
+function showLibrary(user=null){clearRecoveryAdmin();const epoch=++syncEpoch;activeUser=user;syncing=!!user;$("admin-toggle").hidden=true;$("admin-panel").hidden=true;$("theme").disabled=!!user;syncStatus(user?"Conectando tu cuenta…":"Modo visitante: los favoritos se guardan solo en este navegador.");loadFavorites(user);$("account-label").textContent=user?(user.user_metadata?.display_name||user.email||"Mi cuenta"):"Visitante";$("exit").textContent=user?"Cerrar sesión":"Salir";$("password").value="";$("repeat-password").value="";$("gate").hidden=true;$("library").hidden=false;window.scrollTo(0,0);render();$("catalog").focus();setTimeout(()=>{if(syncEpoch!==epoch)return;recordVisit();if(user){pendingWrites.catch(()=>{}).then(()=>{if(ownContext(user,epoch))syncAccount(user,epoch)});refreshAdmin(user,epoch)}},0)}
+function showGate(){clearRecoveryAdmin();++syncEpoch;activeUser=null;syncing=false;$("theme").disabled=false;$("admin-toggle").hidden=true;$("admin-panel").hidden=true;$("email").value="";$("name").value="";$("library").hidden=true;$("gate").hidden=false;setMode(client?"login":"guest");window.scrollTo(0,0);$("auth-title").setAttribute("tabindex","-1");$("auth-title").focus()}
 const labels={login:["Bienvenido","Ingresa con tu correo electrónico.","Iniciar sesión →"],signup:["Crea tu cuenta","Regístrate tú mismo con tu correo electrónico.","Crear mi cuenta →"],guest:["Bienvenido","Resuelve la verificación para explorar la biblioteca sin cuenta.","Verificar y entrar →"],reset:["Recupera tu acceso","Envía un enlace de recuperación a tu correo electrónico.","Enviar enlace →"],update:["Nueva contraseña","Establece una contraseña nueva para tu cuenta.","Guardar contraseña →"]};
 function setMode(next){mode=next;const [title,desc,button]=labels[next];$("auth-title").textContent=title;$("auth-description").textContent=desc;$("auth-submit").textContent=button;const isSignup=mode==="signup",isGuest=mode==="guest",isUpdate=mode==="update",hasEmail=!isGuest&&!isUpdate,hasPassword=!isGuest&&mode!=="reset",challenge=isGuest||isSignup;
  for(const item of $("auth-switch").querySelectorAll("button"))item.setAttribute("aria-pressed",String(item.dataset.mode===mode));
